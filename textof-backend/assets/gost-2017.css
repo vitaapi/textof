@@ -1,0 +1,257 @@
+/*
+ * GOST 7.32-inspired document style.
+ *
+ * It targets A4 paper, Times New Roman 14 pt, one-and-a-half line spacing,
+ * justified body text, and the customary 30/15/20/20 mm margins.
+ */
+:root {
+  color-scheme: light;
+  --ink: #111111;
+  --muted: #4a4a4a;
+  --rule: #8a8a8a;
+  --paper: #ffffff;
+  --screen-background: #e9e9e9;
+  --shade: #f3f3f3;
+  --accent: #1f4e79;
+}
+
+html {
+  font-size: 14pt;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #e9e9e9;
+  font-family: "Times New Roman", "Liberation Serif", "DejaVu Serif", serif;
+  font-size: 14pt;
+  line-height: 1.5;
+}
+
+/* `paged.css` owns the sheet box (width, height, margins, background, shadow)
+   on generated pages. This rule only describes the text area inside a page;
+   the same padding becomes the printed page margins. */
+.textof-document {
+  box-sizing: border-box;
+  padding: 20mm 15mm 20mm 30mm;
+  text-align: justify;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #000000;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  page-break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 1.5em;
+  font-size: 18pt;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 1.5em 0 0.75em;
+  font-size: 16pt;
+}
+
+h3 {
+  margin: 1.25em 0 0.6em;
+  font-size: 15pt;
+}
+
+h4,
+h5,
+h6 {
+  margin: 1em 0 0.5em;
+  font-size: 14pt;
+}
+
+p {
+  margin: 0 0 0.85em;
+  text-indent: 1.25cm;
+}
+
+h1 + p,
+h2 + p,
+h3 + p,
+h4 + p,
+h5 + p,
+h6 + p,
+blockquote p,
+li p,
+td p,
+th p {
+  text-indent: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+strong {
+  font-weight: 700;
+}
+
+em {
+  font-style: italic;
+}
+
+del {
+  color: var(--muted);
+}
+
+ul,
+ol {
+  margin: 0 0 0.85em 1.25cm;
+  padding-left: 1.25cm;
+  text-align: left;
+}
+
+li {
+  margin: 0.15em 0;
+}
+
+li > p {
+  margin: 0.15em 0;
+}
+
+input[type="checkbox"] {
+  margin-right: 0.4em;
+  vertical-align: middle;
+}
+
+blockquote {
+  margin: 1em 0;
+  padding: 0.1em 0 0.1em 0.8em;
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+  font-style: italic;
+}
+
+blockquote p {
+  text-indent: 0;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
+}
+
+code {
+  padding: 0.1em 0.3em;
+  background: var(--shade);
+  border-radius: 2px;
+  font-size: 0.85em;
+}
+
+pre {
+  margin: 1em 0;
+  padding: 0.8em 1em;
+  background: #f7f7f7;
+  border: 1px solid #dddddd;
+  border-left: 4px solid #666666;
+  overflow-x: auto;
+  font-size: 0.85em;
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre;
+  page-break-inside: avoid;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: 1em;
+}
+
+table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  page-break-inside: avoid;
+}
+
+caption {
+  margin-bottom: 0.35em;
+  font-style: italic;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.35em 0.6em;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--shade);
+  font-weight: 700;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+figure {
+  margin: 1em 0;
+  text-align: center;
+  page-break-inside: avoid;
+}
+
+figcaption {
+  margin-top: 0.4em;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+hr {
+  margin: 1.5em 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.footnotes {
+  margin-top: 2em;
+  padding-top: 0.75em;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85em;
+}
+
+.task-list-item {
+  list-style: none;
+}
+
+.task-list-item input {
+  margin-left: -1.2em;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  a {
+    color: inherit;
+  }
+}

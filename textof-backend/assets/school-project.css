@@ -1,0 +1,508 @@
+/*
+ * School research project style.
+ *
+ * Based on the formatting requirements published by GBOU School No. 556:
+ * https://sch556u.mskobr.ru/files/m1.pdf
+ *
+ * A4 paper, Times New Roman 14 pt, 1.5 line spacing, black text, justified
+ * paragraphs with a 1.25 cm first-line indent. Margins are 30 mm on the left,
+ * 10 mm on the right, and 20 mm at the top and bottom. Page numbers are
+ * centred at the bottom; the title page is counted but not numbered.
+ *
+ * The PDF text says "1,25 мм" for the indent, but its own sample uses 1.25 cm,
+ * which is also the GOST value, so this style uses 1.25 cm.
+ *
+ * The requirements also describe title pages, contents, structural headings,
+ * figures, tables, and appendices. CSS cannot infer all of those semantics
+ * from Markdown alone, so this style provides sensible defaults for generated
+ * pages plus helper classes:
+ *
+ *   .title-page          centred title page, followed by a page break
+ *   .structural-heading  bold left heading with a paragraph indent, new page
+ *   .section-heading     centred bold section or subsection heading
+ *   .table-number        right-aligned "Таблица N" line
+ *   .table-title         centred table title
+ *   .figure-caption      centred figure caption
+ *   .appendix            new page, centred appendix label/title
+ *   .page-break          start a new page
+ *   .avoid-break         keep a block on one page
+ *   .bibliography        hanging-indent bibliography list
+ */
+
+:root {
+  color-scheme: light;
+  --ink: #000000;
+  --rule: #000000;
+  --paper: #ffffff;
+  --shade: #f2f2f2;
+  --screen-background: #e8e8e8;
+  --page-number-size: 14pt;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--screen-background);
+  font-family: "Times New Roman", "Liberation Serif", "DejaVu Serif", serif;
+  font-size: 14pt;
+  line-height: 1.5;
+}
+
+/* `paged.css` owns the sheet box (width, height, margins, background, shadow)
+   on generated pages. This rule only describes the text area inside a page;
+   the same padding becomes the printed page margins. */
+.textof-document {
+  box-sizing: border-box;
+  padding: 20mm 10mm 20mm 30mm;
+  text-align: justify;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* The page number sits in the bottom 20 mm margin, which is also part of the
+   `.textof-document` padding, so it must not shorten the text area further. */
+.textof-page {
+  position: relative;
+}
+
+.textof-page .textof-page-number {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 20mm;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0 0 0.5em;
+  color: var(--ink);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  text-indent: 0;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+p {
+  margin: 0;
+  text-indent: 1.25cm;
+  text-align: justify;
+  orphans: 2;
+  widows: 2;
+}
+
+li p,
+td p,
+th p,
+figcaption p,
+caption p {
+  text-indent: 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding-left: 1.25cm;
+}
+
+/* List text starts at the paragraph indent. A nested list keeps the same text
+   indent instead of adding another 1.25 cm, so depth is shown by the marker
+   without pushing the text farther right. */
+ul ul,
+ul ol,
+ol ul,
+ol ol {
+  padding-left: 0;
+}
+
+li {
+  margin: 0;
+}
+
+li > p {
+  margin: 0;
+}
+
+input[type="checkbox"] {
+  margin-right: 0.4em;
+  vertical-align: middle;
+}
+
+blockquote {
+  margin: 0;
+  padding: 0 0 0 0.8em;
+  border-left: 2px solid var(--ink);
+  color: var(--ink);
+  font-style: italic;
+}
+
+blockquote p {
+  text-indent: 0;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace;
+}
+
+code {
+  padding: 0.05em 0.2em;
+  background: var(--shade);
+  border-radius: 2px;
+  font-size: 12pt;
+}
+
+pre {
+  margin: 0.5em 0;
+  padding: 0.5em 0.75em;
+  background: var(--shade);
+  border: 1px solid #cccccc;
+  overflow-x: auto;
+  font-size: 12pt;
+  line-height: 1.2;
+  text-align: left;
+  white-space: pre;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: 1em;
+}
+
+table {
+  width: 100%;
+  margin: 0.5em 0;
+  border-collapse: collapse;
+  font-size: 14pt;
+  line-height: 1.5;
+}
+
+/* Long tables may continue on the next page; rows stay intact and the header
+   row is repeated at the top of each continuation. */
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+caption {
+  margin-bottom: 0.35em;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  caption-side: top;
+}
+
+th,
+td {
+  padding: 0.25em 0.4em;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: 700;
+  text-align: center;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A Markdown image alone in a paragraph is an illustration, so centre it
+   instead of inheriting the paragraph indent. */
+p > img:only-child {
+  display: block;
+  margin: 0.5em auto;
+}
+
+figure {
+  margin: 0.5em 0;
+  text-align: center;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+figcaption {
+  margin-top: 0.35em;
+  color: var(--ink);
+  font-size: 14pt;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  text-indent: 0;
+}
+
+hr {
+  margin: 0.5em 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.footnotes {
+  margin-top: 1em;
+  font-size: 12pt;
+  line-height: 1.2;
+}
+
+.footnotes p {
+  text-indent: 0;
+}
+
+.task-list-item {
+  list-style: none;
+}
+
+.task-list-item input {
+  margin-left: 0;
+}
+
+/* Generated title page from the leading `---` block. The school title page
+   has a large centred theme, the author block at the right, and the place at
+   the bottom. */
+.textof-page .textof-title-conference {
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+  text-transform: uppercase;
+}
+
+/* Automatic block margins keep the theme centred even when the optional
+   conference line is absent. */
+.textof-page .textof-title-topic {
+  margin: auto 0;
+  font-size: 2em;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-indent: 0;
+  text-transform: uppercase;
+}
+
+.textof-page .textof-title-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.textof-page .textof-title-author,
+.textof-page .textof-title-student,
+.textof-page .textof-title-supervisor {
+  align-self: flex-end;
+  text-align: right;
+  text-indent: 0;
+}
+
+.textof-page .textof-title-place {
+  margin-top: 2em;
+  text-align: center;
+  text-indent: 0;
+}
+
+/* Generated contents page. The requirements ask for spaced dot leaders that
+   end on one vertical line and page numbers aligned to the right edge. */
+.textof-page .textof-toc-heading {
+  margin: 0 0 0.5em;
+  text-align: left;
+  text-indent: 1.25cm;
+}
+
+/* The contents list starts at the paragraph indent. All entries share that
+   indent, keeping titles, leaders, and page numbers in one column. */
+.textof-page .textof-toc-list {
+  padding-left: 1.25cm;
+}
+
+.textof-page .textof-toc-entry {
+  margin: 0;
+  padding-left: 0;
+}
+
+.textof-page .textof-toc-entry a {
+  gap: 0.35em;
+}
+
+.textof-page .textof-toc-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+/* A repeating dot pattern fills whatever space is left, so every leader ends
+   on the same vertical line regardless of title or page-number length. The
+   strip is raised off the line box bottom to sit on the text baseline. */
+.textof-page .textof-toc-title::after {
+  content: "";
+  flex: 1;
+  align-self: flex-end;
+  min-width: 0;
+  height: 0.08em;
+  margin-bottom: 0.46em;
+  background-image: linear-gradient(
+    to right,
+    transparent 0 0.43em,
+    currentColor 0.43em 0.5em
+  );
+  background-position: right bottom;
+  background-repeat: repeat-x;
+  background-size: 0.5em 100%;
+}
+
+/* A fixed column keeps every leader ending on the same vertical line, even
+   when page numbers have different widths. */
+.textof-page .textof-toc-page {
+  flex: none;
+  width: 3ch;
+  padding-left: 0.35em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Optional semantic helpers for title pages and structural elements. */
+
+.title-page {
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+  page-break-after: always;
+  break-after: page;
+}
+
+.title-page h1 {
+  margin: 0 0 1.5em;
+  color: var(--ink);
+  font-size: 14pt;
+  text-decoration: none;
+}
+
+.title-page p {
+  text-indent: 0;
+}
+
+.structural-heading {
+  margin: 0 0 0.5em;
+  color: var(--ink);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+  text-indent: 1.25cm;
+  page-break-before: always;
+  break-before: page;
+}
+
+.section-heading {
+  margin: 0.5em 0;
+  color: var(--ink);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  text-indent: 0;
+}
+
+.table-number {
+  margin: 0.5em 0 0;
+  font-weight: 700;
+  text-align: right;
+  text-indent: 0;
+}
+
+.table-title {
+  margin: 0 0 0.35em;
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}
+
+.figure-caption {
+  margin-top: 0.35em;
+  text-align: center;
+  text-indent: 0;
+}
+
+.appendix {
+  page-break-before: always;
+  break-before: page;
+}
+
+.appendix h1,
+.appendix h2 {
+  text-align: center;
+  text-indent: 0;
+}
+
+.bibliography {
+  padding-left: 0;
+  list-style: none;
+}
+
+.bibliography li {
+  margin: 0 0 0.5em;
+  padding-left: 1.25cm;
+  text-indent: -1.25cm;
+}
+
+/* Loose Markdown lists wrap each entry in a paragraph, which would otherwise
+   lose the hanging indent. */
+.bibliography li p {
+  margin: 0;
+  text-indent: -1.25cm;
+}
+
+.page-break {
+  page-break-before: always;
+  break-before: page;
+}
+
+.avoid-break {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  a {
+    color: inherit;
+  }
+}

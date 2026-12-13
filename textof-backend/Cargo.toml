@@ -1,0 +1,11 @@
+[package]
+name = "textof-backend"
+version.workspace = true
+edition.workspace = true
+description = "Markdown to styled HTML rendering and asset management for TEXTOF"
+
+[dependencies]
+base64.workspace = true
+comrak.workspace = true
+dirs.workspace = true
+thiserror.workspace = true

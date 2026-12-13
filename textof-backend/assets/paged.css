@@ -1,0 +1,259 @@
+/* TEXTOF page layout: one A4-like sheet per Markdown page. */
+body {
+  margin: 0;
+  padding: 32px 16px 64px;
+  background: var(--screen-background, var(--bg, #d9d9d9));
+}
+
+.textof-page {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 28px;
+  background: var(--paper, var(--bg, #ffffff));
+  box-shadow: 0 4px 22px rgb(0 0 0 / 22%);
+}
+
+.textof-page > .textof-document {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The paginator script adds `textof-paginated` after it moves overflowing
+   content into extra sheets. Without JavaScript the sheet keeps growing
+   instead of clipping text. Print media has a matching fixed-height rule
+   below so the printed sheets match these on-screen sheets. */
+@media screen {
+  body.textof-paginated .textof-page {
+    height: 297mm;
+    min-height: 297mm;
+  }
+
+  /* Only content that cannot be divided (for example one huge figure) may
+     keep growing. Everything that can be split receives continuation sheets. */
+  body.textof-paginated .textof-page.textof-page-overflow {
+    height: auto;
+  }
+}
+
+/* Mermaid diagrams come from an external service and can be much taller or
+   wider than the text area. Bound every diagram to one sheet so a single
+   figure cannot stretch the A4 page; the paginator can then move the whole
+   figure to the next page when the current one is already full. */
+.textof-mermaid img {
+  max-width: 100%;
+  max-height: 220mm;
+  width: auto;
+  height: auto;
+}
+
+/* The paginator removes the first-line indent when a paragraph continues on a
+   new sheet, so it reads as one paragraph rather than a new one. */
+.textof-page .textof-split-continuation {
+  text-indent: 0;
+}
+
+.textof-page-number {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 12mm;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--page-number-size, 12pt);
+  line-height: 1;
+}
+
+/* Title page */
+.textof-title-page > .textof-document {
+  display: flex;
+}
+
+.textof-title {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.textof-title p,
+.textof-title h1 {
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+}
+
+.textof-title-conference {
+  font-weight: 700;
+}
+
+.textof-title-topic {
+  border-bottom: 0;
+  padding-bottom: 0;
+  font-size: 1.55em;
+  font-weight: 700;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.textof-title-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+/* Generated table of contents */
+.textof-toc {
+  text-indent: 0;
+}
+
+.textof-toc-heading {
+  margin: 0 0 1.5em;
+  text-align: center;
+  text-indent: 0;
+}
+
+.textof-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.textof-toc-entry {
+  margin: 0.3em 0;
+  text-indent: 0;
+}
+
+.textof-toc-entry a {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.textof-toc-title {
+  flex: 1;
+}
+
+.textof-toc-page {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.textof-toc-level-2 { padding-left: 1.25em; }
+.textof-toc-level-3 { padding-left: 2.5em; }
+.textof-toc-level-4 { padding-left: 3.75em; }
+.textof-toc-level-5 { padding-left: 5em; }
+.textof-toc-level-6 { padding-left: 6.25em; }
+
+@media print {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  /* Print the sheets exactly as the paginator laid them out. A zero-margin
+     @page box plus a fixed A4 sheet keeps the printed page identical to the
+     on-screen sheet, so print styles cannot reflow text into a different
+     number of pages or leave gaps that the screen layout does not have. */
+  .textof-page {
+    display: flex;
+    width: 210mm;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  body.textof-paginated .textof-page {
+    height: 297mm;
+    min-height: 297mm;
+    /* The paginator already split the content at the sheet limit. Clipping
+       the last sub-pixel of rounding keeps a sheet from spilling onto a
+       second, almost empty printed page. */
+    overflow: hidden;
+  }
+
+  /* A single item that cannot be divided (a tall figure, for example) must
+     still print in full; clipping it would silently lose content. Switching
+     the sheet back to normal block flow lets the browser fragment that item
+     instead of stacking the footer below a flex item that spans pages. */
+  body.textof-paginated .textof-page.textof-page-overflow {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  body.textof-paginated .textof-page.textof-page-overflow > .textof-document {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* A media item taller than the sheet cannot be divided. Scale it down to
+     one printable page instead of letting it fragment into blank pages. */
+  body.textof-paginated .textof-page.textof-page-overflow img,
+  body.textof-paginated .textof-page.textof-page-overflow svg,
+  body.textof-paginated .textof-page.textof-page-overflow video,
+  body.textof-paginated .textof-page.textof-page-overflow canvas {
+    max-height: 220mm;
+    width: auto;
+  }
+
+  body:not(.textof-paginated) .textof-page {
+    height: auto;
+    min-height: 0;
+  }
+
+  .textof-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Keep the style's text-area padding so print and screen share the same
+     margins. Only the screen-only sheet decoration is removed. */
+  .textof-page > .textof-document {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The screen layout lets the title block fill the flexible document area.
+     A style may add print-only height, but it must not grow past the sheet. */
+  .textof-title-page .textof-title {
+    min-height: 0;
+  }
+}
+
+@page {
+  /* Every style prints on the same A4 sheet as the screen layout. The sheet
+     supplies its own margins through the style's `.textof-document` padding,
+     so page margins must stay at zero. */
+  size: A4;
+  margin: 0;
+}

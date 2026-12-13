@@ -1,0 +1,9 @@
+[package]
+name = "textof-cli"
+version.workspace = true
+edition.workspace = true
+description = "CLI for textof"
+
+[dependencies]
+clap.workspace = true
+textof-backend.workspace = true

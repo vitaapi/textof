@@ -1,0 +1,11 @@
+[package]
+name = "textof-gui"
+version.workspace = true
+edition.workspace = true
+description = "Desktop Markdown editor shell for TEXTOF"
+
+[dependencies]
+eframe.workspace = true
+fontdb.workspace = true
+rfd.workspace = true
+textof-backend.workspace = true
